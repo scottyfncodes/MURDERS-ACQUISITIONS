@@ -30,6 +30,8 @@ async function play(name, phone) {
   const s = await get(() => [JSON.parse(localStorage.getItem('murders-acquisitions.rts.v1')), localStorage.getItem('murders-acquisitions.v2')]); ok(s[0].deals.orientation.murder === true && s[1] === '{"mine":1}', 'the win is saved and the original game’s save is untouched');
   assert.deepStrictEqual(errors, [], `${name}: no errors`);
 }
+// one file lost on the way: the page says so and offers another go
+async function lost() { const page = await browser.newPage(); await page.route('**/game/sim.js', (r) => r.fulfill({ status: 403, body: '' })); await page.goto(`http://localhost:${server.address().port}/`, { waitUntil: 'commit' }); await page.locator('#error button').waitFor({ timeout: 15000 }); assert.ok(await page.locator('#boot').isHidden(), 'a lost file is reported'); console.log('  a lost file is reported, with a way to try again'); await page.close(); }
 const only = process.argv[2]; let failed = null;
-try { await Promise.all([only !== 'phone' && play('desktop', false), only !== 'desktop' && play('phone', true)]); assert.deepStrictEqual(missing, [], 'nothing is missing'); console.log('rts smoke ok'); } catch (e) { failed = e; }
+try { await Promise.all([only !== 'phone' && play('desktop', false), only !== 'desktop' && play('phone', true), only !== 'phone' && lost()]); assert.deepStrictEqual(missing, [], 'nothing is missing'); console.log('rts smoke ok'); } catch (e) { failed = e; }
 await browser.close(); server.close(); if (failed) { console.error(failed.message); process.exit(1); }
