@@ -146,8 +146,12 @@
 
   <div id="curtain" hidden><p class="eyebrow">Everybody quiet</p><p id="tipline"></p></div>
   <div id="boot"><p>Waiting for him to fall asleep</p></div>
-  <div id="error" role="alert" hidden><p id="error-t"></p><a class="btn-sec" href="classic.html">Play the original Night Shift</a></div>
+  <div id="error" role="alert" hidden><p id="error-t"></p><button class="btn-go" type="button" onclick="location.reload()">Try again</button><a class="btn-sec" href="classic.html">Play the original Night Shift</a></div>
   <noscript><div id="error"><p>MURDERS &amp; ACQUISITIONS needs JavaScript.</p></div></noscript>
-  <script type="module" src="game/main.js"></script>
+  <script>
+    // a file that never arrived must say so, not leave the curtain down
+    window.lost = () => { document.getElementById('boot').hidden = true; document.getElementById('error').hidden = false; document.getElementById('error-t').textContent = 'Part of the bedroom did not arrive. Check the connection, then try again.'; };
+  </script>
+  <script type="module" src="game/main.js" onerror="lost()"></script>
 </body>
 </html>
