@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>MURDERS &amp; ACQUISITIONS</title>
-  <meta name="description" content="MURDERS &amp; ACQUISITIONS by HaveAnApp. One mosquito, one sleeping human, and a blood empire built one bite at a time.">
+  <meta name="description" content="MURDERS &amp; ACQUISITIONS by HaveAnApp. A real-time strategy game about rival mosquito companies fighting over one sleeping human. Murder the competition, or acquire it.">
   <meta name="author" content="HaveAnApp">
   <link rel="icon" href="assets/icons/icon.svg" type="image/svg+xml">
   <link rel="icon" href="assets/icons/favicon.ico" sizes="48x48">
@@ -15,129 +15,139 @@
   <meta name="theme-color" content="#141b33">
   <meta name="apple-mobile-web-app-title" content="MURDERS &amp; ACQUISITIONS">
   <meta property="og:title" content="MURDERS &amp; ACQUISITIONS">
-  <meta property="og:description" content="We’re all just trying to make a living.">
+  <meta property="og:description" content="Rival mosquito companies. One sleeping human. Murder the competition, or acquire it.">
   <meta property="og:image" content="assets/icons/icon-1024.png">
   <link rel="preload" href="fonts/alfa-slab-one-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/archivo-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="styles.css">
+  <link rel="modulepreload" href="game/vendor/three.min.js">
+  <link rel="stylesheet" href="rts.css">
 </head>
 <body class="is-title">
-  <canvas id="game" aria-label="The plant: a sleeping human in bed, with the mosquito factory underneath"></canvas>
+  <canvas id="game" aria-label="A bedroom at night, seen from above: mosquito companies at war over a sleeping human"></canvas>
+  <div id="box" hidden></div>
+  <div id="bubbles" aria-hidden="true"></div>
+  <p id="tag" hidden></p>
+  <div id="ptr" hidden aria-hidden="true"><svg viewBox="0 0 40 48"><path d="M13 2h14v22h10L20 46 3 24h10z"/></svg></div>
 
-  <main class="title" id="title">
-    <header class="title-head">
+  <div id="hud" hidden>
+    <header class="top">
+      <div class="res" role="group" aria-label="Company resources">
+        <p data-icon="blood" class="r-blood" title="Blood"><strong id="v-blood">0</strong></p>
+        <p data-icon="share" class="r-shares" title="Shares"><strong id="v-shares">0</strong></p>
+        <p data-icon="staff" id="r-staff" title="Headcount"><strong><span id="v-staff">0</span><i id="v-cap">/10</i></strong></p>
+      </div>
+      <div class="market">
+        <strong id="v-clock">11:42 PM</strong>
+        <div class="tug" id="tug" aria-hidden="true"></div>
+        <div class="ticks" id="ticks" aria-label="Company valuations"></div>
+      </div>
+      <div class="assets" id="assets" role="group" aria-label="Assets in the room"></div>
+      <div class="sys">
+        <button type="button" id="b-mute" class="ico"></button>
+        <button type="button" id="b-menu" class="ico" data-icon="menu" aria-label="Pause"></button>
+      </div>
+    </header>
+    <div class="mid">
+      <div class="banner" id="banner" role="status" hidden><p><b id="ban-h"></b><span id="ban-s"></span><strong id="ban-t"></strong></p><i id="ban-bar"></i></div>
+      <button type="button" id="memo" hidden><img id="memo-img" alt=""><span><b id="memo-who"></b><span id="memo-t" aria-live="polite"></span></span></button>
+      <div id="coach" role="status" hidden><b id="coach-n"></b><span id="coach-t"></span></div>
+    </div>
+    <div id="alerts" role="log" aria-label="Alerts"></div>
+    <div class="warnbox" id="warn" hidden><p>The hand is coming for the <b id="warn-w"></b></p><button type="button" id="scatter">SCATTER<kbd>Space</kbd></button><i id="warn-bar"></i></div>
+    <p id="toast" role="status" hidden></p>
+    <footer id="dock">
+      <div class="nav">
+        <canvas id="mini" aria-label="Map of the room"></canvas>
+        <div class="quick">
+          <button type="button" id="b-army" class="ico" data-icon="army" aria-label="Select the whole army" title="Army (G)" hidden><b id="n-army">0</b></button>
+          <button type="button" id="b-idle" class="ico idle" data-icon="idle" aria-label="Next idle intern" title="Idle interns (I)" hidden><b id="n-idle">0</b></button>
+          <button type="button" id="b-box" class="ico touch" data-icon="box" aria-label="Drag a box to select"></button>
+        </div>
+      </div>
+      <div class="mids">
+      <div class="modebar" id="modebar" hidden><span id="mode-t"></span><button type="button" id="p-build" class="go" hidden>BUILD HERE</button><button type="button" id="p-cancel">Cancel</button></div>
+      <section id="sel" aria-label="Selection" hidden></section>
+      </div>
+      <section id="card" aria-label="Orders" hidden></section>
+    </footer>
+    <aside id="tip" role="tooltip" hidden></aside>
+  </div>
+
+  <div id="stamp" hidden><b id="stamp-h"></b></div>
+
+  <main class="screen title" id="title">
+    <header>
       <p class="eyebrow">A bedroom · 11:42 PM</p>
       <h1 aria-label="MURDERS & ACQUISITIONS"><b>MURDERS</b><span>&amp; ACQUISITIONS</span></h1>
-      <p class="tag">“We’re all just trying to make a living.”</p>
+      <p class="tagline">“We’re all just trying to make a living.”</p>
     </header>
-    <div class="stage" id="title-stage"></div>
-    <nav class="title-acts" aria-label="Main menu">
-      <button class="btn-go" id="clock-in" type="button">CLOCK IN</button>
-      <button class="btn-sec" id="open-handbook" type="button">Employee handbook</button>
-      <button class="btn-sec" id="open-reviews" type="button">Company records</button>
-      <div class="title-foot">
-        <span id="title-status">Shift 1 · Subject asleep since 11:42 PM</span>
-        <p class="haveanapp-byline" data-haveanapp><a class="haveanapp-byline__by" href="https://haveanapp.com" rel="noopener" target="_blank">by HaveAnApp</a></p>
-      </div>
+    <nav aria-label="Main menu">
+      <button class="btn-go" id="go-deals" type="button" data-first>CLOSE A DEAL</button>
+      <button class="btn-sec" id="go-market" type="button">Open market</button>
+      <button class="btn-sec" id="go-how" type="button">How to play</button>
+      <div class="foot"><a href="classic.html">Play the original Night Shift</a><p class="haveanapp-byline" data-haveanapp><a class="haveanapp-byline__by" href="https://haveanapp.com" rel="noopener" target="_blank">by HaveAnApp</a></p></div>
     </nav>
   </main>
 
-  <div class="cine" id="cine" hidden>
-    <p class="cine-cap" id="cine-cap" aria-live="polite"><b id="cine-time"></b><span id="cine-line"></span></p>
-    <button class="cine-skip" id="skip" type="button">Skip</button>
-  </div>
+  <section class="screen sheet" id="deals" aria-labelledby="deals-h" hidden><div>
+    <h2 id="deals-h">Deals on the table</h2>
+    <p class="sub">Every rival can be closed two ways: murder, or acquisition. A thorough company does both.</p>
+    <ol id="deal-list"></ol>
+    <button class="btn-sec" type="button" data-back>Back</button>
+  </div></section>
 
-  <div class="hud" id="hud" hidden>
-    <div class="hud-top" role="status" aria-label="Night status">
-      <div class="plate" id="p-bank"><small>Stored</small><strong><span id="v-bank">0</span><i id="v-cap">/30</i></strong><span class="rbar" id="p-refined" hidden><i id="b-refined"></i></span><em id="v-rate" hidden></em></div>
-      <div class="plate" id="p-clock"><small id="l-clock">Alarm in</small><strong id="v-clock">2:40</strong></div>
-      <div class="plate" id="p-staff" hidden><small id="l-staff">Staff</small><strong><span id="v-staff">0</span><i id="v-housing">/3</i></strong></div>
-      <div class="plate" id="p-irr" hidden><small id="l-irr">Itch</small><div class="bar irr"><i id="b-irr"></i><u></u></div></div>
+  <section class="screen sheet" id="brief" aria-labelledby="br-h" hidden><div>
+    <p class="eyebrow" id="br-e"></p><h2 id="br-h"></h2>
+    <div class="br"><canvas id="br-map" aria-hidden="true"></canvas><div><p class="note" id="br-t"></p><p class="sub" id="br-m"></p></div></div>
+    <ul class="rivals" id="br-r"></ul>
+    <div class="acts"><button class="btn-sec" type="button" data-back>Back</button><button class="btn-go" id="sign" type="button" data-first>SIGN HERE</button></div>
+  </div></section>
+
+  <section class="screen sheet" id="market" aria-labelledby="mk-h" hidden><div class="wide">
+    <h2 id="mk-h">Open market</h2>
+    <h3>Room</h3><div class="pick rooms" id="mk-map"></div>
+    <h3>Rival</h3><div class="pick" id="mk-r0"></div>
+    <div id="mk-second" hidden><h3>And another</h3><div class="pick" id="mk-r1"></div></div>
+    <h3>How good are they</h3><div class="pick" id="mk-diff"></div>
+    <div class="acts"><button class="btn-sec" type="button" data-back>Back</button><button class="btn-go" id="open" type="button" data-first>OPEN FOR BUSINESS</button></div>
+  </div></section>
+
+  <section class="screen sheet" id="how" aria-labelledby="how-h" hidden><div class="wide">
+    <h2 id="how-h">Employee handbook</h2>
+    <p class="sub">Handwritten by Rhonda on the back of a receipt. Please initial each section.</p>
+    <div class="hb">
+      <section><h3>The job</h3><p>Interns drink from the human and carry blood home. Blood hires people and puts up buildings. Fighters standing beside the phone, the mug and whatever else is lying around turn it into an <b>asset</b>, and assets pay <b>shares</b>, which buy the good staff.</p></section>
+      <section><h3>Two ways to win</h3><p><b>Murder:</b> destroy every building a rival can hire from. <b>Acquisition:</b> hold three quarters of the room’s assets for 100 seconds. If the alarm goes off first, the bigger company wins.</p></section>
+      <section><h3>Who beats whom</h3><p>Sales Reps catch Litigators. Litigators dissolve Middle Managers. Middle Managers flatten Sales Reps. HR heals. Headhunters steal the wounded. Liquidators level buildings.</p></section>
+      <section><h3>The human</h3><p>Every bite itches. Past eight interns on one spot it itches faster than it fades, and at 100% <b>the hand</b> comes down on everybody there, yours or theirs. Hit <b>Scatter</b>. Or let it land on them.</p></section>
+      <section class="keys by-mouse"><h3>Mouse and keyboard</h3><dl><dt>Drag</dt><dd>Box select</dd><dt>Right click</dt><dd>Go, drink, repair or bite</dd><dt>Double click</dt><dd>Select everyone like this</dd><dt><kbd>A</kbd></dt><dd>Attack: bite everything on the way</dd><dt><kbd>Q</kbd>–<kbd>V</kbd></dt><dd>Whatever the card shows</dd><dt><kbd>Shift</kbd>+<kbd>1</kbd></dt><dd>Set a team, then <kbd>1</kbd> to recall it</dd><dt><kbd>G</kbd> <kbd>I</kbd> <kbd>H</kbd></dt><dd>Army, idle intern, headquarters</dd><dt><kbd>Space</kbd></dt><dd>Scatter, or go to the last alert</dd><dt><kbd>Shift</kbd></dt><dd>Hold to queue orders, or hire five</dd></dl></section>
+      <section class="keys"><h3>Touch</h3><dl><dt>Drag, pinch</dt><dd>Look around, zoom</dd><dt>Tap</dt><dd>Select, then tap where they should go</dd><dt>Double tap</dt><dd>Staff: everyone like this. Floor: run, don’t fight</dd><dt>Hold, then drag</dt><dd>Box select</dd></dl></section>
     </div>
-    <div class="stage" id="stage"></div>
-    <div class="dock">
-      <p class="coach" id="coach" role="status" hidden></p>
-      <div class="memo" id="memo" aria-live="polite" hidden><p><b>Sticky note from Rhonda</b><span id="memo-text"></span></p></div>
-      <div class="actions">
-        <button type="button" class="recall" id="recall" hidden>SCATTER<small id="lookout-state" hidden></small></button>
-        <button type="button" class="recall nightfall" id="nightfall" hidden>NIGHTFALL</button>
-        <div class="pace" id="pace" role="group" aria-label="Pace" hidden><button type="button" id="ease" aria-pressed="true">Ease off</button><button type="button" id="push" aria-pressed="false">Push</button></div>
-        <span class="gap"></span>
-        <button type="button" class="icon-btn" id="mute" aria-label="Mute sound" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path class="wave" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button>
-        <button type="button" class="icon-btn" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 5h4v14H7zM13 5h4v14h-4z"/></svg></button>
-      </div>
-      <div class="panel" id="panel-build" hidden></div>
-    </div>
-  </div>
+    <button class="btn-go" type="button" data-back data-first>UNDERSTOOD</button>
+  </div></section>
 
-  <div class="stamp" id="quota-stamp" hidden><b>QUOTA MET</b><span id="stamp-sub">Q1 · on time</span></div>
+  <section class="screen sheet" id="pause" aria-labelledby="pause-h" hidden><div class="narrow">
+    <h2 id="pause-h">On break</h2><p class="sub" id="pause-s"></p>
+    <button class="btn-go" id="resume" type="button" data-first>BACK TO WORK</button>
+    <div id="opts"></div>
+    <button class="btn-sec" id="p-how" type="button">Employee handbook</button>
+    <div class="acts"><button class="btn-sec" id="p-restart" type="button">Start over</button><button class="btn-sec" id="p-quit" type="button">Call it a night</button></div>
+    <p class="haveanapp-byline" data-haveanapp>MURDERS &amp; ACQUISITIONS <a class="haveanapp-byline__by" href="https://haveanapp.com" rel="noopener" target="_blank">by HaveAnApp</a></p>
+  </div></section>
 
-  <div class="modal" id="policy" role="dialog" aria-modal="true" aria-labelledby="policy-h" hidden>
-    <div class="sheet"><h2 id="policy-h">Corporate has sent a policy</h2><p class="sub">Pick one. It applies for the rest of the shift.</p><div class="policy-cards" id="policy-cards"></div></div>
-  </div>
+  <section class="screen sheet" id="results" aria-labelledby="r-h" hidden><div class="wide">
+    <p class="eyebrow" id="r-e"></p><h2 id="r-h"></h2><p class="note" id="r-t"></p>
+    <p class="note gold" id="r-done" hidden>That was the last deal on the table. You own the bedroom, both sleepers and Gary. Rhonda says you may have Tuesday off.</p>
+    <div class="cols"><div><h3>Valuation</h3><canvas id="r-chart" role="img"></canvas><table id="r-stats"></table></div>
+      <div id="r-mem"><h3 id="r-mem-h">In memoriam</h3><ul id="r-mem-l"></ul></div></div>
+    <button class="btn-go" id="r-next" type="button" data-first>NEXT</button>
+    <div class="acts"><button class="btn-sec" id="r-title" type="button">Back to the title</button><button class="btn-sec" id="r-again" type="button">Play it again</button></div>
+  </div></section>
 
-  <div class="modal" id="pause-menu" role="dialog" aria-modal="true" aria-labelledby="pause-h" hidden>
-    <div class="sheet narrow"><h2 id="pause-h">On break</h2><p class="sub">He is still asleep. The clock is stopped.</p>
-      <button class="btn-go" id="resume" type="button">BACK TO WORK</button>
-      <button class="btn-sec" id="pause-handbook" type="button">Employee handbook</button>
-      <button class="btn-sec" id="clock-out" type="button">Call it a night</button>
-      <p class="haveanapp-byline" data-haveanapp>MURDERS &amp; ACQUISITIONS <a class="haveanapp-byline__by" href="https://haveanapp.com" rel="noopener" target="_blank">by HaveAnApp</a></p>
-    </div>
-  </div>
-
-  <div class="modal" id="annual" role="dialog" aria-modal="true" aria-labelledby="annual-h" hidden>
-    <div class="sheet"><div class="letterhead" aria-hidden="true"></div><p class="eyebrow" id="annual-eyebrow">Annual report</p><h2 id="annual-h">A record year</h2><p class="sticky" id="annual-note"></p>
-      <dl class="review-grid" id="annual-grid"></dl><p class="sub" id="annual-sub"></p>
-      <button class="btn-go" id="relocate" type="button">RELOCATE</button></div>
-  </div>
-
-  <div class="modal" id="handbook" role="dialog" aria-modal="true" aria-labelledby="handbook-h" hidden>
-    <div class="sheet"><h2 id="handbook-h">Employee handbook</h2><p class="sub">Handwritten by Rhonda on the back of a receipt. Please initial each section.</p><ol id="handbook-list"></ol><button class="btn-go" id="close-handbook" type="button">UNDERSTOOD</button></div>
-  </div>
-
-  <div class="modal" id="reviews" role="dialog" aria-modal="true" aria-labelledby="reviews-h" hidden>
-    <div class="sheet"><h2 id="reviews-h">Company records</h2><p class="sub" id="reviews-sub">The company has no records yet. Clock in to start one.</p><ul class="records" id="reviews-list"></ul>
-      <div class="archive" id="archive" hidden><h3>Previous employer · Plant No. 1</h3><p class="sub" id="archive-sub"></p><ul class="records" id="archive-list"></ul></div>
-      <button class="btn-go" id="close-reviews" type="button">CLOSE FILE</button></div>
-  </div>
-
-  <div class="modal review" id="review" role="dialog" aria-modal="true" aria-labelledby="review-h" hidden>
-    <div class="sheet">
-      <p class="eyebrow" id="review-eyebrow">Night 1 · 6:30 AM</p>
-      <h2 id="review-h"></h2>
-      <p class="sticky" id="review-note"></p>
-      <dl class="review-grid">
-        <div><dt>Collected</dt><dd id="r-extracted">0 BU</dd></div>
-        <div><dt>By hand</dt><dd id="r-manual">0 BU</dd></div>
-        <div><dt>By staff</dt><dd id="r-auto">0 BU</dd></div>
-        <div><dt>Stored</dt><dd id="r-banked">0 BU</dd></div>
-        <div><dt>Staff</dt><dd id="r-staff">0</dd></div>
-        <div><dt>Lost</dt><dd id="r-lost">0</dd></div>
-      </dl>
-      <div class="payroll" id="r-payroll" hidden><h3>On payroll</h3><p id="r-staff-list"></p></div>
-      <div class="promo" id="r-promo" hidden><h3>Promotions</h3><p class="sub">Survived another night. Bites faster now.</p><ul id="r-promo-list"></ul></div>
-      <p class="clot" id="r-clot" hidden></p>
-      <p class="costs" id="r-costs" hidden></p>
-      <p class="costs" id="r-morale" hidden></p>
-      <div class="hostbox" id="r-host" hidden><h3>The host</h3><p id="r-host-text"></p></div>
-      <div class="divs" id="r-divs" hidden></div>
-      <div class="restructure" id="r-fum" hidden><h3>Workforce restructuring</h3><p id="r-fum-text"></p><p class="sticky" id="r-fum-note"></p></div>
-      <div class="susbox" id="r-susbox"><h3 id="r-sus-h">Suspicion</h3><ul id="r-sus-list"></ul><p class="sus" id="r-sus"></p></div>
-      <div class="held" id="r-held"><h3>What held us back</h3><ul id="r-held-list"></ul></div>
-      <div class="memoriam" id="r-memoriam" hidden><h3>In memoriam</h3><ul id="r-lost-list"></ul></div>
-      <div class="plan"><h3>Tonight</h3><ul id="r-plan"></ul></div>
-      <button class="btn-go" id="again" type="button">START THE DAY</button>
-      <button class="btn-sec" id="to-title" type="button">Back to the title</button>
-    </div>
-  </div>
-
-  <p class="error" id="error" role="alert" hidden></p>
-  <noscript><p class="error">MURDERS &amp; ACQUISITIONS needs JavaScript to run the plant.</p></noscript>
-  <script src="src/config.js"></script>
-  <script src="src/campaign.js"></script>
-  <script src="src/sim.js"></script>
-  <script src="src/render.js"></script>
-  <script src="src/audio.js"></script>
-  <script src="src/main.js"></script>
+  <div id="curtain" hidden><p class="eyebrow">Everybody quiet</p><p id="tipline"></p></div>
+  <div id="boot"><p>Waiting for him to fall asleep</p></div>
+  <div id="error" role="alert" hidden><p id="error-t"></p><a class="btn-sec" href="classic.html">Play the original Night Shift</a></div>
+  <noscript><div id="error"><p>MURDERS &amp; ACQUISITIONS needs JavaScript.</p></div></noscript>
+  <script type="module" src="game/main.js"></script>
 </body>
 </html>

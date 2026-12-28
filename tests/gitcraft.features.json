@@ -2,211 +2,103 @@
  "_how": "Steps: {press: 'Space'}, {hold: 'ArrowRight', ms: 500}, {tap: [x, y]}, {wait: 300}, {assert: '<js>', name: '...'}.",
  "features": [
   {
-   "name": "the opening plays once, and can be skipped",
-   "requirement": "short atmospheric opening, skippable immediately",
+   "name": "the title is a live match",
+   "requirement": "the game opens on a playable title",
    "steps": [
+    {
+     "wait": 4000
+    },
     {
      "assert": "window.__game.state === 'title'",
      "name": "starts on the title"
     },
     {
-     "press": "Enter"
+     "assert": "window.__game.G.players.every((p) => p.ai)",
+     "name": "two other companies are already at it"
     },
     {
-     "wait": 400
-    },
-    {
-     "assert": "window.__game.state === 'opening'",
-     "name": "a first visit opens on the bedroom at 11:41 PM"
-    },
-    {
-     "press": "Escape"
-    },
-    {
-     "wait": 300
-    },
-    {
-     "assert": "window.__game.state === 'playing' && window.__game.night === 1",
-     "name": "skipping lands in night 1"
+     "assert": "!!document.querySelector('#title a[href=\"classic.html\"]')",
+     "name": "the original game is one link away"
     }
    ]
   },
   {
-   "name": "the first bite is by hand",
-   "requirement": "first manual blood extraction",
+   "name": "a match starts and the economy runs itself",
+   "requirement": "gather, build, train",
    "steps": [
     {
-     "press": "Enter"
+     "wait": 4000
     },
     {
-     "wait": 300
+     "assert": "(__game.begin({map:'couch',seed:5,rivals:[['gnats','trainee']]}), true)",
+     "name": "a match can be opened"
     },
     {
-     "press": "Escape"
+     "wait": 12000
     },
     {
-     "wait": 300
+     "assert": "window.__game.state === 'play'",
+     "name": "the match is on"
     },
     {
-     "assert": "window.__game.buildings === 0 && window.__game.workers === 0",
-     "name": "no prebuilt infrastructure, no staff"
-    },
-    {
-     "hold": "b",
-     "ms": 2600
-    },
-    {
-     "wait": 1600
-    },
-    {
-     "assert": "window.__game.score > 0 && window.__game.bank > 0",
-     "name": "holding bites, letting go brings the blood home"
+     "assert": "window.__game.G.units.filter((u) => u.owner === 0 && u.order && u.order.type === 'harvest').length >= 5",
+     "name": "interns drink without being told"
     }
    ]
   },
   {
-   "name": "storage is the first building, placed by the player",
-   "requirement": "buildings emerge from needs; player-selected placement",
+   "name": "keyboard command",
+   "requirement": "desktop RTS controls",
    "steps": [
     {
-     "press": "Enter"
+     "wait": 4000
     },
     {
-     "wait": 300
+     "assert": "(__game.begin({map:'couch',seed:5,rivals:[['gnats','trainee']]}), true)",
+     "name": "a match can be opened"
     },
     {
-     "press": "Escape"
+     "wait": 12000
     },
     {
-     "wait": 300
+     "press": "h"
     },
     {
-     "assert": "!window.__game.unlocked.includes('tank')",
-     "name": "no build cards until something is needed"
+     "wait": 600
     },
     {
-     "assert": "(window.__game.debug.bank(30), true)",
-     "name": "fill the bottle cap"
+     "assert": "window.__game.control.kind === 'building'",
+     "name": "H selects Headquarters"
     },
     {
-     "wait": 300
+     "press": "q"
     },
     {
-     "assert": "window.__game.unlocked.includes('tank')",
-     "name": "a full cap unlocks the storage tank"
+     "wait": 600
     },
     {
-     "press": "1"
+     "assert": "window.__game.G.buildings[0].queue.length === 1",
+     "name": "Q hires an intern"
     },
     {
-     "wait": 200
+     "press": "g"
     },
     {
-     "assert": "window.__game.placing === 'tank'",
-     "name": "the card asks where"
+     "wait": 600
     },
     {
-     "assert": "(window.__game.debug.placeBest(), true)",
-     "name": "place it"
-    },
-    {
-     "wait": 300
-    },
-    {
-     "assert": "window.__game.buildings === 1 && window.__game.placing === null",
-     "name": "the tank is built where it was placed"
-    }
-   ]
-  },
-  {
-   "name": "pause stops the clock",
-   "requirement": "pause",
-   "steps": [
-    {
-     "press": "Enter"
-    },
-    {
-     "wait": 300
-    },
-    {
-     "press": "Escape"
-    },
-    {
-     "wait": 300
+     "assert": "window.__game.control.lead === 'ceo'",
+     "name": "G selects the army"
     },
     {
      "press": "p"
     },
     {
-     "wait": 200
+     "wait": 600
     },
     {
-     "assert": "window.__game.paused === true",
-     "name": "P pauses"
-    },
-    {
-     "press": "Escape"
-    },
-    {
-     "wait": 200
-    },
-    {
-     "assert": "window.__game.paused === false",
-     "name": "Escape resumes"
-    }
-   ]
-  },
-  {
-   "name": "the night ends in a morning, then an untimed day, and the colony carries over",
-   "requirement": "finite nights; untimed days; persistent colony",
-   "steps": [
-    {
-     "press": "Enter"
-    },
-    {
-     "wait": 300
-    },
-    {
-     "press": "Escape"
-    },
-    {
-     "wait": 300
-    },
-    {
-     "assert": "(window.__game.debug.preset('mid'), window.__game.debug.trigger('wake'), true)",
-     "name": "alarm"
-    },
-    {
-     "wait": 4200
-    },
-    {
-     "assert": "window.__game.state === 'over' && !document.getElementById('review').hidden",
-     "name": "the morning sheet is shown"
-    },
-    {
-     "assert": "(document.getElementById('again').click(), true)",
-     "name": "night 2"
-    },
-    {
-     "assert": "(document.getElementById('again').click(), true)",
-     "name": "start the day"
-    },
-    {
-     "wait": 400
-    },
-    {
-     "assert": "window.__game.phase === 'day' && window.__game.night === 2 && !document.getElementById('nightfall').hidden",
-     "name": "the day has no clock and a Nightfall button"
-    },
-    {
-     "press": "n"
-    },
-    {
-     "wait": 400
-    },
-    {
-     "assert": "window.__game.phase === 'night' && window.__game.state === 'playing' && window.__game.buildings >= 5 && window.__game.workers >= 6",
-     "name": "nightfall starts night 2 with last night's colony"
+     "assert": "window.__game.state === 'pause'",
+     "name": "P is a break"
     }
    ]
   }
