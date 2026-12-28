@@ -2,13 +2,57 @@
 
 *"We're all just trying to make a living."*
 
-An incremental factory game. One ambitious mosquito finds the perfect sleeping human and builds a blood-extraction
-company under his bed, one night at a time. Blood is counted in BU (Blood Units), the company's proprietary metric.
+A real-time strategy game. Rival mosquito companies fight over one sleeping human, in real time, in his bedroom.
+There are two ways to close a rival: **murder** (destroy every place it can hire from) or **acquisition** (hold three
+quarters of the room's assets for 100 seconds). If the alarm goes off first, the bigger company wins.
+
+The original incremental game, Night Shift, is still here: `classic.html`, linked from the title, with its saves untouched.
 
 ## Play
 
-Open `index.html` from any static server (for example `python3 -m http.server`, then http://localhost:8000).
-There is no build step and there are no dependencies.
+Serve the folder with any static server (for example `python3 -m http.server`, then http://localhost:8000).
+There is no build step.
+
+- **Blood** pays for everything. Interns drink from bites and carry it to Headquarters or a Blood Bank.
+- **Shares** come from assets: fighters standing beside the phone, the mug or the remote take it and it pays out.
+- **Headcount** comes from Breeding Pools, up to 100.
+- Sales Reps catch Litigators, Litigators dissolve Middle Managers, Middle Managers flatten Sales Reps. HR heals,
+  Headhunters poach wounded enemies, Liquidators level buildings, and the CEO has two abilities.
+- **He itches.** More than eight interns on one bite and the hand comes down on everybody there. Scatter (Space), or
+  let it land on them.
+- **Deals** is the five-match campaign (the first teaches the game). **Open market** is any room, one or two rivals,
+  four difficulties. Three rooms: the Couch, the Starfish, King Size.
+- **Mouse**: drag a box, right click to order, double click for everyone alike, wheel to zoom. **Keys**: the card shows
+  its own; Shift+1 sets a team and 1 recalls it; G army, I idle intern, H headquarters, P pause, M mute; Shift queues.
+- **Touch**: drag and pinch to look, tap to select, tap again to send, hold then drag to box select.
+
+## Layout
+
+| Path | What |
+|---|---|
+| `game/config.js` | Every number and every line of company voice |
+| `game/maps.js` | The three rooms: the sleeper, furniture, bites, assets, terrain |
+| `game/sim.js` | The match: a deterministic 20 Hz simulation. No DOM; every action goes through `issue()` |
+| `game/ai.js` | Rival companies. They use the player's commands and only know what they have seen |
+| `game/view.js`, `game/models.js` | The 3D bedroom and everyone in it |
+| `game/control.js`, `game/input.js`, `game/ui.js` | Selection and orders, mouse/keys/touch, the HUD |
+| `game/tutorial.js`, `game/main.js` | Orientation; title, deals, frame loop, results, saves |
+| `game/audio.js`, `game/voices.js` | Sound, the adaptive score, and where each spoken line sits in `voices.ogg` |
+| `game/vendor/` | three.js (MIT), trimmed and bundled by esbuild from `three.entry.js` |
+| `rts.css`, `index.html` | The page |
+| `tests/rts/sim.test.mjs` | Rules: economy, reachability, counters, the hand, all three endings, determinism |
+| `tests/rts/smoke.mjs` | The page played in Chromium with clicks and taps: `node tests/rts/smoke.mjs [desktop\|phone]` |
+| `tests/rts/match.mjs` | AI against AI: `node tests/rts/match.mjs starfish aedes culex partner partner 1` |
+
+three.js is the only dependency, checked in. It earns its place on lighting, shadows and instancing hundreds of staff.
+To rebuild it: `npx esbuild game/vendor/three.entry.js --bundle --minify --format=esm --legal-comments=eof --outfile=game/vendor/three.min.js`
+with `three` installed.
+
+Progress is saved under `murders-acquisitions.rts.v1`.
+
+## The original: Night Shift (`classic.html`)
+
+An incremental factory game. One ambitious mosquito builds a blood-extraction company under his bed, one night at a time.
 
 - **Press and hold** anywhere in the room: Rhonda, the founder, flies to the arm and drinks. **Let go** to fly it home.
   Holding past full makes him itch, and the hand comes.
@@ -70,7 +114,8 @@ There is no build step and there are no dependencies.
 - The colony, its staff and its stored blood carry over from night to night.
 - B holds the bite on a keyboard; P pauses, M mutes.
 
-## Layout
+### Its files
+
 
 | Path | What |
 |---|---|

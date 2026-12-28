@@ -107,6 +107,24 @@
    "role": "icon",
    "sha256": "6b59f2d13370243618416fb92e08564c2d9c2f30dc91ccdb27d47a66ebd59917",
    "task": "icon.derivatives"
+  },
+  "assets/audio/voices.ogg": {
+   "format": "ogg",
+   "role": "voice",
+   "sha256": "00fa624ce14b08a6589069b3f507e1005b05c5dbac5db34a2cf61c043683a75f",
+   "task": "audio.voice.staff"
+  },
+  "assets/audio/calm.ogg": {
+   "format": "ogg",
+   "role": "music",
+   "sha256": "0ee3041835396bfa17b645eee33869d963904483e6f48e9e1cb22460682fa8cd",
+   "task": "audio.music.calm"
+  },
+  "assets/audio/fight.ogg": {
+   "format": "ogg",
+   "role": "music",
+   "sha256": "48763cd9ade507789c525620049d4a83d9d479ade3f54c86e6386b83eb75ce3b",
+   "task": "audio.music.fight"
   }
  },
  "owner": "integration",

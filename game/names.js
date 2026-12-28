@@ -1,0 +1,3 @@
+// Staff names, shared with the original night shift
+export const FIRST = ["Denise","Carl","Marjorie","Dale","Linda","Earl","Brenda","Walt","Phyllis","Hank","Doreen","Stan","Gladys","Vern","Lorraine","Roy","Peggy","Norm","Bev","Gus","Arlene","Lyle","Trudy","Merle","Joyce","Floyd","Wanda","Chet","Dot","Irv","Marge","Buck","Opal","Ned","Fern","Otis","Ruthie","Clyde","June","Mort"];
+export const LAST = ["Kowalski","Pruitt","Abernathy","Dombrowski","Tuttle","Vance","Hollis","McGraw","Ostrowski","Finch","Baxter","Lindqvist","Purdy","Zielinski","Hobbs","Tanaka","Okafor","Reyes","Whitlock","Mendoza"];
