@@ -20,6 +20,8 @@ There is no build step.
   Headhunters poach wounded enemies, Liquidators level buildings, and the CEO has two abilities.
 - **He itches.** More than eight interns on one bite and the hand comes down on everybody there. Scatter (Space), or
   let it land on them.
+  You can Scatter whenever you like. Partner and Hostile rivals see every hand coming but need 45 seconds between Scatters
+  (`scatter` in `DIFFICULTY`), so a second hand soon after still catches them.
 - **Deals** is the five-match campaign (the first teaches the game). **Open market** is any room, one or two rivals,
   four difficulties. Three rooms: the Couch, the Starfish, King Size.
 - **Mouse**: drag a box, right click to order, double click for everyone alike, wheel to zoom. **Keys**: the card shows

@@ -13,7 +13,7 @@ const worth = (u) => (UNITS[u.type].cost + UNITS[u.type].shares * 2) * (0.35 + 0
 
 export function createAI(G, pi) {
   const p = G.players[pi], D = p.ai;
-  return { pi, D, S: STYLES[p.company.style] || STYLES.rush, nextThink: 1 + pi * 0.3, nextFight: 1, mode: 'build', waveAt: 0, waves: 0, need: (STYLES[p.company.style] || STYLES.rush).attackAt * D.waves, seen: new Map(), squad: new Set(), squadFor: 0, hands: new Set(), enemyMix: {}, noPlace: {}, target: null, retreatUntil: 0, said: 0 };
+  return { pi, D, S: STYLES[p.company.style] || STYLES.rush, nextThink: 1 + pi * 0.3, nextFight: 1, mode: 'build', waveAt: 0, waves: 0, need: (STYLES[p.company.style] || STYLES.rush).attackAt * D.waves, seen: new Map(), squad: new Set(), squadFor: 0, hands: new Set(), scatterAt: 0, enemyMix: {}, noPlace: {}, target: null, retreatUntil: 0, said: 0 };
 }
 
 export function stepAI(G, A) {
@@ -25,7 +25,9 @@ export function stepAI(G, A) {
 const mine = (G, A) => { const m = { hq: [], pool: [], bank: [], bullpen: [], booth: [], lab: [], corner: [], units: [], workers: [], army: [], ceo: null, all: [] }; for (const b of G.buildings) if (b.owner === A.pi && !b.dead) { m[b.type].push(b); m.all.push(b); } for (const u of G.units) if (u.owner === A.pi && !u.dead) { m.units.push(u); if (UNITS[u.type].worker) m.workers.push(u); else m.army.push(u); if (u.type === 'ceo') m.ceo = u; } return m; };
 
 function handReflex(G, A) {
-  for (const h of G.hands) if (!h.hit && !A.hands.has(h) && h.t > A.D.react) { A.hands.add(h); issue(G, { p: A.pi, type: 'scatter' }); }
+  // a good rival never misses a hand it can answer, so it only gets to answer so often: two itchy limbs and somebody is lost
+  if (G.t < A.scatterAt) return;
+  for (const h of G.hands) if (!h.hit && !A.hands.has(h) && h.t > A.D.react) { A.hands.add(h); if (issue(G, { p: A.pi, type: 'scatter' })) A.scatterAt = G.t + A.D.scatter; }
 }
 // memory of what the enemy has: buildings stay remembered until seen gone, units fade
 function scout(G, A) {

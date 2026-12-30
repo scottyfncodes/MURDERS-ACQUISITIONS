@@ -1,8 +1,9 @@
 // Headless checks of the RTS rules: node tests/rts/sim.test.mjs
 import assert from 'node:assert';
 import { createGame, step, issue, canPlace, dist, valuation } from '../../game/sim.js';
-import { UNITS, BUILDINGS, DEALS, COMPANIES, DIFFICULTY, ECON } from '../../game/config.js';
+import { UNITS, BUILDINGS, DEALS, COMPANIES, DIFFICULTY, ECON, ITCH } from '../../game/config.js';
 import { MAPS, MAP_ORDER } from '../../game/maps.js';
+import { createAI, stepAI } from '../../game/ai.js';
 import { match } from './match.mjs';
 
 const two = (o) => createGame({ map: 'couch', seed: 7, players: [{ company: 'ma' }, { company: 'gnats' }], ...o });
@@ -39,6 +40,12 @@ beats('rep', 8, 'litigator', 6); beats('litigator', 8, 'manager', 4); beats('man
 // ---------- the human ----------
 { const G = two(), s = G.sites[0]; s.itch = 99.9; const w = of(G, 0, 'intern'); w.forEach((u) => { u.x = s.x; u.y = s.y; }); s.lastBite = G.t; for (let i = 0; i < 200 && !G.hands.length; i++) { s.itch = 101; step(G); } assert.ok(G.hands.length, 'at 100% itch the hand comes'); const h = G.hands[0], near = of(G, 0).filter((u) => dist(u, h) < 3); assert.ok(near.length > 0); issue(G, { p: 0, type: 'scatter' }); const log = run(G, 5); assert.ok(log.some((e) => e.type === 'slap')); assert.strictEqual(G.memorial.filter((m) => m.cause === 'hand').length, 0, 'scattering at once saves everybody'); }
 { const G = two(), s = G.sites[0]; of(G, 0, 'intern').forEach((u) => { u.x = s.x; u.y = s.y; }); for (let i = 0; i < 200 && !G.hands.length; i++) { s.itch = 101; step(G); } for (let i = 0; i < 100; i++) { of(G, 0, 'intern').forEach((u) => { if (dist(u, s) > 2) { u.x = s.x; u.y = s.y; } }); step(G); } assert.ok(G.memorial.some((m) => m.cause === 'hand'), 'and ignoring it does not'); }
+{ // a good rival answers the first hand and is caught by a second one soon after; the player's own Scatter never waits
+  const lost = (diff, gap) => { const G = createGame({ map: 'couch', seed: 5, players: [{ company: 'ma' }, { company: 'culex', ai: diff }] }), A = createAI(G, 1), s = G.sites[1], bite = () => { of(G, 1, 'intern').forEach((u) => { u.x = s.x; u.y = s.y; u.flee = 0; }); G.hands.push({ site: s, x: s.x, y: s.y, t: 0, telegraph: ITCH.telegraph, hit: false }); let n = 0; for (let t = 0; t < 4; t += 0.05) { stepAI(G, A); step(G); for (const e of G.events) if (e.type === 'slap') n += e.mine[1]; G.events.length = 0; } return n; }; const first = bite(); run(G, gap); return [first, bite()]; };
+  for (const d of ['partner', 'hostile']) { assert.ok(DIFFICULTY[d].scatter > ITCH.telegraph, `${d}: Scatter has to recover`); const [a, b] = lost(d, 5), [, c] = lost(d, DIFFICULTY[d].scatter); assert.strictEqual(a, 0, `${d} gets its people out of the first hand`); assert.ok(b > 0, `${d} loses somebody to a second hand straight after`); assert.strictEqual(c, 0, `${d} is ready again once it has recovered`); }
+  assert.strictEqual(lost('associate', 5)[1], 0, 'an Associate is slow enough already and has no wait');
+  const G = two(), s = G.sites[0]; for (let k = 0; k < 2; k++) { of(G, 0, 'intern').forEach((u) => { u.x = s.x; u.y = s.y; u.flee = 0; }); G.hands.push({ site: s, x: s.x, y: s.y, t: 0, telegraph: ITCH.telegraph, hit: false }); assert.ok(issue(G, { p: 0, type: 'scatter' }), 'the player can Scatter twice running'); run(G, 4); }
+}
 
 // ---------- ways to win ----------
 { const G = two(); G.units = G.units.filter((u) => u.type !== 'spider' && u.owner !== 1); assert.strictEqual(G.takeoverNeed, 4, 'four of the five on the Couch'); G.assets.slice(0, G.takeoverNeed).forEach((a) => { const [u] = staff(G, 0, 'rep', 1, a.x, a.y); assert.ok(u); }); run(G, ECON.captureSeconds + ECON.takeoverSeconds + 12); assert.ok(G.over, 'holding the room ends it'); assert.deepStrictEqual([G.over.winner, G.over.how], [0, 'acquisition']); }

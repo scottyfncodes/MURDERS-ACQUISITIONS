@@ -157,7 +157,7 @@ export class UI {
       case 'assetLost': if (e.p === me) { this.alert(`We lost ${e.a.name}`, e.a.x, e.a.y); if (every('lost', 8)) pa('pa-lost'); } break;
       case 'takeover': pa(e.p === me ? 'pa-takeover' : 'pa-hostile'); break;
       case 'hand': { const near = G.units.some((u) => u.owner === me && dist(u, e) < ITCH.radius + 2); if (near && every('hand', 6)) pa('pa-hand'); this.ping(e.x, e.y, '#ff2f45'); break; }
-      case 'slap': { const n = e.mine[me]; if (n) this.alert(`${n} lost to the hand at ${e.s.name}`, e.x, e.y); break; }
+      case 'slap': { const n = e.mine[me]; if (n) this.alert(`${n} lost to the hand at ${e.s.name}`, e.x, e.y); e.mine.forEach((k, i) => { if (k && i !== me) this.alert(`${name(i)} lost ${k} to the hand at ${e.s.name}`, e.x, e.y, col(i)); }); break; }
       case 'bounty': if (e.p === me) this.alert(`Spider dissolved: +${e.n} BU`, e.x, e.y, 'var(--good)'); break;
       case 'death': if (e.u.owner === me && e.u.type === 'ceo') { this.alert('Rhonda is down. Rehire her at HQ', e.x, e.y); pa('pa-ceo'); } break;
       case 'razed': if (e.p === me) this.alert(`${BUILDINGS[e.b.type].name} is gone`, e.x, e.y); break;
