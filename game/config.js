@@ -114,12 +114,12 @@ export const COMPANIES = {
     lines: { start: 'Hi neighbour! Big fan of what you’re doing over there.', attack: 'Sorry! Sorry. My guys got excited.', hurt: 'Oh. Oh no. Is this about the parking?', lose: 'Honestly? Relief.' } },
 };
 
-// truce: seconds before the first real attack
+// truce: seconds before the first real attack. react: seconds to notice the hand; scatter: seconds before they can Scatter again
 export const DIFFICULTY = {
-  trainee: { name: 'Trainee', blurb: 'They read the handbook once.', think: 2.2, income: 0.7, workers: 9, waves: 1.8, react: 3.2, aggression: 0.55, tech: false, truce: 330 },
-  associate: { name: 'Associate', blurb: 'A fair fight.', think: 1.1, income: 0.92, workers: 18, waves: 1.15, react: 1.9, aggression: 0.9, tech: true, truce: 250 },
-  partner: { name: 'Partner', blurb: 'They have done this before.', think: 0.6, income: 1.05, workers: 26, waves: 0.95, react: 1.0, aggression: 1.1, tech: true, truce: 200 },
-  hostile: { name: 'Hostile', blurb: 'They cheat on their taxes and on you.', think: 0.35, income: 1.35, workers: 32, waves: 0.8, react: 0.6, aggression: 1.3, tech: true, truce: 150 },
+  trainee: { name: 'Trainee', blurb: 'They read the handbook once.', think: 2.2, income: 0.7, workers: 9, waves: 1.8, react: 3.2, scatter: 0, aggression: 0.55, tech: false, truce: 330 },
+  associate: { name: 'Associate', blurb: 'A fair fight.', think: 1.1, income: 0.92, workers: 18, waves: 1.15, react: 1.9, scatter: 0, aggression: 0.9, tech: true, truce: 250 },
+  partner: { name: 'Partner', blurb: 'They have done this before.', think: 0.6, income: 1.05, workers: 26, waves: 0.95, react: 1.0, scatter: 45, aggression: 1.1, tech: true, truce: 200 },
+  hostile: { name: 'Hostile', blurb: 'They cheat on their taxes and on you.', think: 0.35, income: 1.35, workers: 32, waves: 0.8, react: 0.6, scatter: 45, aggression: 1.3, tech: true, truce: 150 },
 };
 
 // the campaign: five deals, each unlocked by the last
